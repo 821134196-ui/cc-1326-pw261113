@@ -1,0 +1,22 @@
+{
+  "probe_id": "PROBE-OLD-03",
+  "request_id": "att-110317-p3-base",
+  "service_version": "2.2.9",
+  "analyzer": "rules-v1",
+  "verdict": "review",
+  "score": 0.4842,
+  "seed": "legacy-baseline-2026",
+  "legacy_result": {
+    "rule_hits": [
+      "legacy-b"
+    ],
+    "metrics": {
+      "samples": 128,
+      "latency_p50_ms": 23.9,
+      "latency_p95_ms": 124.9,
+      "error_rate": 0.0046,
+      "throughput_qps": 713.3
+    }
+  },
+  "generated_at": "2026-12-03T11:03:17+08:00"
+}

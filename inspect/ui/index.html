@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>合成巡检控制台 · 服务变更点式交付</title>
+  <link rel="stylesheet" href="/ui/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◈</span>
+    <div>
+      <h1>本地合成巡检控制台</h1>
+      <div class="sub">服务变更后 · 缓存 / 后台部分写 / 探测标识重跑 · 证据对应与追回</div>
+    </div>
+  </div>
+  <div class="status-cluster">
+    <span id="svc-version" class="badge badge-version">version …</span>
+    <span id="conn-dot" class="conn-dot" title="服务连接状态"></span>
+    <span id="clock" class="clock">--:--:--</span>
+    <button id="btn-refresh" class="btn btn-ghost" type="button">刷新</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel list-panel">
+    <div class="panel-head">
+      <h2>探测标识（probe_id）</h2>
+      <span class="hint">点击查看每次请求的处理范围与证据</span>
+    </div>
+    <form id="dispatch-form" class="dispatch-form">
+      <input id="new-probe-id" type="text" placeholder="新 probe_id，例如 PROBE-DEMO-01" />
+      <input id="new-seed" type="text" placeholder="seed（可选）" />
+      <select id="new-exec" title="执行方式">
+        <option value="sync">同步</option>
+        <option value="background">后台任务</option>
+      </select>
+      <button class="btn btn-primary" type="submit">发送探测</button>
+    </form>
+    <div id="probe-list" class="probe-list">
+      <div class="loading">加载中…</div>
+    </div>
+
+    <details class="fault-box">
+      <summary>合成故障注入（演练控制面 /control）</summary>
+      <div class="fault-controls">
+        <select id="fault-probe"></select>
+        <select id="fault-kind">
+          <option value="raise@analyze">analyze 阶段抛异常（系统异常）</option>
+          <option value="crash@analyze">后台 worker 在 analyze 崩溃（部分状态）</option>
+          <option value="drop_ack@deliver_transport">投递丢包（成功但未确认）</option>
+        </select>
+        <button id="btn-arm-fault" class="btn btn-warn" type="button">注入一次</button>
+        <button id="btn-clear-faults" class="btn btn-ghost" type="button">清除全部故障</button>
+      </div>
+      <p class="hint">故障规则默认一次性（once），匹配后自动消费；巡检脚本会按批次自动注入与清除。</p>
+    </details>
+  </section>
+
+  <section class="panel detail-panel" id="detail-panel">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">🛰️</div>
+      <p>从左侧选择一个 probe_id，查看请求 ↔ 响应 ↔ 缓存的完整证据链。</p>
+      <p class="hint">巡检批次跑完后，这里会出现 PROBE-SYSERR-01 / PROBE-UNC-02 / PROBE-OLD-03 / PROBE-PART-04。</p>
+    </div>
+
+    <div id="detail" hidden>
+      <div class="detail-head">
+        <div>
+          <h2 id="d-pid"></h2>
+          <div id="d-meta" class="meta-line"></div>
+        </div>
+        <div class="action-group">
+          <button class="btn btn-primary" id="btn-recover" type="button">📄 追回原始响应</button>
+          <button class="btn btn-success" id="btn-pointwise" type="button">⚙️ 仅重跑失败阶段</button>
+          <button class="btn btn-warn" id="btn-bypass" type="button">↻ 绕缓存全量重跑</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" hidden></div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>分类判定（按证据自动标注）</h3>
+          <div id="d-classification"></div>
+        </div>
+        <div class="card">
+          <h3>缓存证据</h3>
+          <div id="d-cache"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>请求尝试时间线 <span class="hint">每次请求的真实处理范围</span></h3>
+        <div class="table-wrap">
+          <table class="tbl" id="t-attempts">
+            <thead>
+              <tr><th>#</th><th>尝试 / 触发</th><th>客户端所见</th><th>执行阶段</th><th>复用阶段</th><th>缓存</th><th>响应版本</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>阶段检查点（后台部分写证据）</h3>
+        <div class="table-wrap">
+          <table class="tbl" id="t-checkpoints">
+            <thead><tr><th>阶段</th><th>中文名</th><th>状态</th><th>产出尝试</th><th>输出哈希</th><th>更新时间</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>响应归档 <span class="hint">界面追回原始响应的数据源</span></h3>
+        <div id="archive-list" class="archive-list"></div>
+        <div id="archive-view" hidden>
+          <div class="archive-view-head">
+            <strong id="av-title">原始响应</strong>
+            <div>
+              <button class="btn btn-ghost btn-sm" id="btn-copy-raw" type="button">复制原始报文</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-archive" type="button">关闭</button>
+            </div>
+          </div>
+          <pre id="av-raw" class="raw-pre"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>事件流 / 任务</h3>
+        <div id="d-events" class="event-stream"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  合成巡检环境 · 服务 <code>probe-inspection-synth</code> · 证据库 <code>inspect/runtime/state.db</code> ·
+  巡检报告 <code>inspect/evidence/latest/inspection-report.md</code>
+</footer>
+
+<script src="/ui/app.js"></script>
+</body>
+</html>

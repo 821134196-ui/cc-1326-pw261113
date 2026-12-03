@@ -1,0 +1,55 @@
+{
+  "probe_id": "PROBE-PART-04",
+  "request_id": "att-110317-p4-rerun",
+  "service": "probe-inspection-synth",
+  "service_version": "2.3.0-pointwise",
+  "seed": "p4-partial-write",
+  "stages": [
+    "validate",
+    "collect",
+    "analyze",
+    "deliver"
+  ],
+  "validate": {
+    "valid": true,
+    "payload_sha256": "fdcb0a3f62c7a6b00fd9bdf22bcef6a94d098eab8f92fb4be6ea8d0eaf096fda",
+    "seed": "p4-partial-write",
+    "has_seed": true
+  },
+  "collect": {
+    "metrics": {
+      "samples": 128,
+      "latency_p50_ms": 26.5,
+      "latency_p95_ms": 175.5,
+      "error_rate": 0.0261,
+      "throughput_qps": 286.4
+    },
+    "source": "synthetic-telemetry"
+  },
+  "analysis": {
+    "analyzer": "analyzer-v2",
+    "verdict": "review",
+    "score": 0.9073,
+    "features": [
+      {
+        "name": "latency_budget",
+        "value": 0.877
+      },
+      {
+        "name": "error_pressure",
+        "value": 0.653
+      },
+      {
+        "name": "throughput_headroom",
+        "value": 0.286
+      },
+      {
+        "name": "seed_signal",
+        "value": 0.907
+      }
+    ],
+    "mode": "pointwise-delivery"
+  },
+  "archive_id": "arc_b68357fe5f42",
+  "generated_at": "2026-12-03T11:03:20+08:00"
+}

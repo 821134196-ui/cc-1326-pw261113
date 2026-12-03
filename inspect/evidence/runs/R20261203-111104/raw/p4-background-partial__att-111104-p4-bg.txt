@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "probe_id": "PROBE-PART-04",
+  "attempt_id": "att-111104-p4-bg",
+  "job_id": "job_0249dad644ec",
+  "status": "queued",
+  "state_url": "/api/probes/PROBE-PART-04/state",
+  "job_url": "/api/jobs/job_0249dad644ec"
+}

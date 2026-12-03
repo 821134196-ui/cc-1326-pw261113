@@ -1,0 +1,9 @@
+{
+  "job_id": "job_695e58e34f34",
+  "probe_id": "PROBE-PART-04",
+  "attempt_id": "att-110317-p4-bg",
+  "status": "failed",
+  "created_at": 1796267000.0008047,
+  "updated_at": 1796267000.3849638,
+  "message": "worker 崩溃: worker crashed at stage analyze"
+}

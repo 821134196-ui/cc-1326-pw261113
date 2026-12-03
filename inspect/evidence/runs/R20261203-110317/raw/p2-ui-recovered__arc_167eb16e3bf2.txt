@@ -1,0 +1,61 @@
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+X-Service-Version: 2.3.0-pointwise
+X-Probe-Id: PROBE-UNC-02
+X-Archive-Id: arc_d5ae2880ae7e
+
+{
+  "probe_id": "PROBE-UNC-02",
+  "request_id": "att-110317-p2-drop",
+  "service": "probe-inspection-synth",
+  "service_version": "2.3.0-pointwise",
+  "seed": "p2-ack-loss-case",
+  "stages": [
+    "validate",
+    "collect",
+    "analyze",
+    "deliver"
+  ],
+  "validate": {
+    "valid": true,
+    "payload_sha256": "0dce203c15636c6f7f0c0605a71aa704036bc4e09fbc5ca2d43393a2f9979d27",
+    "seed": "p2-ack-loss-case",
+    "has_seed": true
+  },
+  "collect": {
+    "metrics": {
+      "samples": 128,
+      "latency_p50_ms": 50.7,
+      "latency_p95_ms": 106.0,
+      "error_rate": 0.0375,
+      "throughput_qps": 925.4
+    },
+    "source": "synthetic-telemetry"
+  },
+  "analysis": {
+    "analyzer": "analyzer-v2",
+    "verdict": "normal",
+    "score": 0.1636,
+    "features": [
+      {
+        "name": "latency_budget",
+        "value": 0.53
+      },
+      {
+        "name": "error_pressure",
+        "value": 0.938
+      },
+      {
+        "name": "throughput_headroom",
+        "value": 0.925
+      },
+      {
+        "name": "seed_signal",
+        "value": 0.164
+      }
+    ],
+    "mode": "pointwise-delivery"
+  },
+  "archive_id": "arc_d5ae2880ae7e",
+  "generated_at": "2026-12-03T11:03:18+08:00"
+}

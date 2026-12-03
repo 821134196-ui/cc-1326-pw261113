@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "STAGE_EXCEPTION",
+    "stage": "analyze",
+    "stage_cn": "分析(变更点)",
+    "type": "STAGE_EXCEPTION",
+    "message": "分析(变更点)(analyze) 注入异常：服务变更后回归"
+  },
+  "probe_id": "PROBE-SYSERR-01",
+  "request_id": "att-111104-p1-err",
+  "service_version": "2.3.0-pointwise",
+  "generated_at": "2026-12-03T11:11:06+08:00"
+}
